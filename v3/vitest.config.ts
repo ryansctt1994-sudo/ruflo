@@ -30,6 +30,7 @@ export const CHDIR_SUITES = [
   '@claude-flow/cli/__tests__/bug-cluster-2219-2226.test.ts',
   '@claude-flow/cli/__tests__/codemod-routing.test.ts',
   '@claude-flow/cli/__tests__/commands.test.ts',
+  '@claude-flow/cli/__tests__/graph-backend.test.ts',
   '@claude-flow/cli/__tests__/hooks-intelligence-learning.test.ts',
   '@claude-flow/cli/__tests__/hooks-post-task-parent-agent-id.test.ts',
   '@claude-flow/cli/__tests__/issue-2250-2251-regression.test.ts',

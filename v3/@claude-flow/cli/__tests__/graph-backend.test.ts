@@ -4,7 +4,11 @@
  * Tests the wrapper module's exports and CJS import pattern.
  * The actual graph-node integration is verified by the e2e node script.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// getGraphDb() creates .claude-flow/graph/ relative to the CWD.
+await vi.hoisted(async () =>
+  (await import('./scratch-cwd.js')).enterScratchCwd('graph-backend'));
 
 describe('ADR-087: graph-node backend', () => {
   describe('module exports', () => {
