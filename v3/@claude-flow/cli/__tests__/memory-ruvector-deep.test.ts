@@ -15,7 +15,19 @@
  * - Infrastructure: in-memory repositories
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, afterAll } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+
+// SONAOptimizer joins persistencePath onto the CWD, so the absolute
+// '/tmp/sona-*.json' paths these tests used to pass were written to
+// <cwd>/tmp/. A CWD-relative path that resolves into a temp directory keeps
+// the files out of the launch directory without changing directory, so this
+// file can stay in the threads pool.
+const SONA_TMP = mkdtempSync(join(tmpdir(), 'sona-deep-'));
+const sonaPath = (name: string): string => relative(process.cwd(), join(SONA_TMP, name));
+afterAll(() => rmSync(SONA_TMP, { recursive: true, force: true }));
 
 // =============================================================================
 // Memory Initializer
@@ -440,7 +452,7 @@ describe.skipIf(__SKIP_WASM_TESTS)('SONA Optimizer', () => {
 
   beforeEach(async () => {
     const { SONAOptimizer } = await import('../src/memory/sona-optimizer.js');
-    optimizer = new SONAOptimizer({ persistencePath: '/tmp/sona-test-patterns.json' });
+    optimizer = new SONAOptimizer({ persistencePath: sonaPath('sona-test-patterns.json') });
     // Skip initialize to avoid disk I/O in tests
   });
 
@@ -556,7 +568,7 @@ describe.skipIf(__SKIP_WASM_TESTS)('SONA Optimizer', () => {
       const exported = optimizer.exportPatterns();
       expect(Object.keys(exported).length).toBeGreaterThan(0);
 
-      const newOptimizer = new (optimizer.constructor)({ persistencePath: '/tmp/sona-test2.json' });
+      const newOptimizer = new (optimizer.constructor)({ persistencePath: sonaPath('sona-test2.json') });
       const imported = newOptimizer.importPatterns(exported);
       expect(imported).toBe(Object.keys(exported).length);
     });
@@ -1657,7 +1669,7 @@ describe('Edge Cases', () => {
   describe.skipIf(__SKIP_WASM_TESTS)('SONA Optimizer keyword extraction', () => {
     it('should extract architecture keywords', async () => {
       const { SONAOptimizer } = await import('../src/memory/sona-optimizer.js');
-      const opt = new SONAOptimizer({ persistencePath: '/tmp/sona-kw-test.json' });
+      const opt = new SONAOptimizer({ persistencePath: sonaPath('sona-kw-test.json') });
       const result = opt.processTrajectoryOutcome({
         trajectoryId: 'kw1',
         task: 'design the database schema architecture',

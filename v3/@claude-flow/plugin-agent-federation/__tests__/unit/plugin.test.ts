@@ -6,8 +6,19 @@
  * but the system under test is the real plugin -- no mocks, no reimplementations.
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, afterAll, vi } from 'vitest';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { AgentFederationPlugin } from '../../src/plugin.js';
+
+// initialize() persists the node's Ed25519 private key to
+// <cwd>/.claude-flow/federation/key-<nodeId>.json. Point process.cwd() at a
+// temp directory so the key is not written where the suite was started. One
+// directory for the whole file: the first initialize() creates the key and
+// the later ones load it, as before.
+const KEY_ROOT = mkdtempSync(join(tmpdir(), 'federation-plugin-'));
+afterAll(() => rmSync(KEY_ROOT, { recursive: true, force: true }));
 
 function createMockContext() {
   return {
@@ -39,9 +50,16 @@ describe('AgentFederationPlugin', () => {
   let plugin: AgentFederationPlugin;
   let context: ReturnType<typeof createMockContext>;
 
+  let cwdSpy: ReturnType<typeof vi.spyOn>;
+
   beforeEach(() => {
+    cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(KEY_ROOT);
     plugin = new AgentFederationPlugin();
     context = createMockContext();
+  });
+
+  afterEach(() => {
+    cwdSpy.mockRestore();
   });
 
   describe('interface compliance', () => {

@@ -12,7 +12,13 @@
  * the importer (plugins/ruflo-adr/scripts/import.mjs) depends on.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// The handlers open the memory bridge, which creates .swarm/memory.db and
+// agentdb's ruvector.db relative to the CWD.
+await vi.hoisted(async () =>
+  (await import('./scratch-cwd.js')).enterScratchCwd('agentdb-delete-tools'));
+
 import {
   agentdbHierarchicalDelete,
   agentdbCausalEdgeDelete,

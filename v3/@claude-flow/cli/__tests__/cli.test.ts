@@ -3,8 +3,17 @@
  * Comprehensive tests for CLI parsing, help output, version, and error handling
  */
 
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi, afterEach, beforeAll, afterAll } from 'vitest';
 import { CLI, VERSION } from '../src/index.js';
+
+// cli.run() starts the startup update check, which queries npm and records
+// its rate-limit state in ~/.claude-flow/update-state.json.
+const origAutoUpdate = process.env.CLAUDE_FLOW_AUTO_UPDATE;
+beforeAll(() => { process.env.CLAUDE_FLOW_AUTO_UPDATE = 'false'; });
+afterAll(() => {
+  if (origAutoUpdate === undefined) delete process.env.CLAUDE_FLOW_AUTO_UPDATE;
+  else process.env.CLAUDE_FLOW_AUTO_UPDATE = origAutoUpdate;
+});
 import type { Command } from '../src/types.js';
 
 describe('CLI', () => {

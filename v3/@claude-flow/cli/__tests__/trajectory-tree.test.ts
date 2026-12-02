@@ -3,7 +3,12 @@
  * (src/ruvector/trajectory-tree.ts) and its opt-in MCP surface
  * (hooks_intelligence_pattern-search strategy:"state-tree").
  */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+// hooks_pattern-search opens the memory bridge, which keeps .swarm/memory.db
+// and agentdb's ruvector.db relative to the CWD.
+await vi.hoisted(async () =>
+  (await import('./scratch-cwd.js')).enterScratchCwd('trajectory-tree'));
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

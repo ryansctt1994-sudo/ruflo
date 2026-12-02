@@ -6,23 +6,18 @@
 // either reports drift OR confirms agreement — no silent disagreement.
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { makeScratchDir, leaveScratchCwd } from './scratch-cwd.js';
 
-const SCRATCH = mkdtempSync(join(tmpdir(), 'unified-2245-'));
-let originalCwd: string;
+const SCRATCH = makeScratchDir('unified-2245');
 
 beforeAll(async () => {
-  originalCwd = process.cwd();
   process.chdir(SCRATCH);
   const intel = await import('../src/memory/intelligence.js');
   intel.clearIntelligence();
 });
 
 afterAll(() => {
-  try { process.chdir(originalCwd); } catch { /* */ }
-  try { rmSync(SCRATCH, { recursive: true, force: true }); } catch { /* */ }
+  try { leaveScratchCwd(SCRATCH); } catch { /* */ }
 });
 
 describe('UnifiedLearningStats shape (ADR-075)', () => {

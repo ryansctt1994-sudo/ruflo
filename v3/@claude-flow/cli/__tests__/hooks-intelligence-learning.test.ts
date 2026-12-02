@@ -14,6 +14,11 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+// The hooks tools save .claude-flow/intelligence/trajectory-tree.json
+// relative to the CWD.
+await vi.hoisted(async () =>
+  (await import('./scratch-cwd.js')).enterScratchCwd('hooks-intelligence-learning'));
+
 // --- Mocks (must be declared before importing the module under test) ---
 
 // Capture the gradient passed to EWC so we can assert it is the real embedding.

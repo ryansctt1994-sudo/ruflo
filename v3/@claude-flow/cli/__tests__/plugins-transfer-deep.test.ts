@@ -18,6 +18,9 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as crypto from 'crypto';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 
 // ============================================================================
 // 1. Plugin Manager
@@ -1908,10 +1911,21 @@ describe('GCS Storage', () => {
   });
 
   it('getGCSStatus reflects configuration state', () => {
-    const status = getGCSStatus();
-    // In test environment, gcloud is likely not available
-    expect(status).toHaveProperty('available');
-    expect(status).toHaveProperty('message');
+    // getGCSStatus runs the real gcloud CLI when one is installed. Give it an
+    // empty config directory: otherwise it logs under ~/.config/gcloud and
+    // asks for an access token with the developer's own credentials.
+    const origConfig = process.env.CLOUDSDK_CONFIG;
+    const configDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gcs-status-'));
+    process.env.CLOUDSDK_CONFIG = configDir;
+    try {
+      const status = getGCSStatus();
+      expect(status).toHaveProperty('available');
+      expect(status).toHaveProperty('message');
+    } finally {
+      if (origConfig === undefined) delete process.env.CLOUDSDK_CONFIG;
+      else process.env.CLOUDSDK_CONFIG = origConfig;
+      fs.rmSync(configDir, { recursive: true, force: true });
+    }
   });
 });
 
