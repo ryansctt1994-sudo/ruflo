@@ -15,28 +15,20 @@
 // breaks the build.
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { makeScratchDir, leaveScratchCwd } from './scratch-cwd.js';
 
-// IMPORTANT: do NOT process.chdir() at module load — vitest shares the
-// process across files in a worker, so changing CWD here would break every
-// other test that relies on the repo CWD (memory commands, bug-cluster,
-// router-bandit, etc.). Scope CWD changes to before/after this file only.
-const SCRATCH = mkdtempSync(join(tmpdir(), 'learn-2245-'));
-let originalCwd: string;
+// The scratch directory has its own .claude-flow/, so the stats and patterns
+// written below stay in it instead of falling back to ~/.claude-flow.
+const SCRATCH = makeScratchDir('learn-2245');
 
 beforeAll(async () => {
-  originalCwd = process.cwd();
   process.chdir(SCRATCH);
   const intel = await import('../src/memory/intelligence.js');
   intel.clearIntelligence();
 });
 
 afterAll(() => {
-  // Restore the original CWD so other test files aren't affected.
-  try { process.chdir(originalCwd); } catch { /* best-effort */ }
-  try { rmSync(SCRATCH, { recursive: true, force: true }); } catch { /* best-effort */ }
+  try { leaveScratchCwd(SCRATCH); } catch { /* best-effort */ }
 });
 
 // ============================================================================
@@ -213,6 +205,6 @@ describe('COMPLEX — end-to-end learning behavior (#2245)', () => {
 // Notes
 // ============================================================================
 
-// SCRATCH is created in beforeAll, used by all tests, and removed in afterAll.
-// CWD is restored in afterAll so other test files in the same worker see the
-// repo CWD they expect. See the top-of-file comment about the chdir gotcha.
+// SCRATCH is created at module load, used by all tests, and removed in
+// afterAll. The process does not return to the launch directory afterwards
+// (see scratch-cwd.ts): this file runs in its own forked process.

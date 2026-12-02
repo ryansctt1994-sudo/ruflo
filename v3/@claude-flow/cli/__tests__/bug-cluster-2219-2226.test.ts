@@ -13,7 +13,12 @@
  * statusline drift-guard convention.
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// The MCP tools under test open the memory bridge, which keeps
+// .swarm/memory.db and agentdb's ruvector.db relative to the CWD.
+await vi.hoisted(async () =>
+  (await import('./scratch-cwd.js')).enterScratchCwd('bug-cluster-2219-2226'));
 import { mkdtempSync, existsSync, readFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';

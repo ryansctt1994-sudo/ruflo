@@ -17,8 +17,10 @@ import * as path from 'node:path';
 import config, { CHDIR_SUITES, INCLUDE } from '../vitest.config';
 
 const V3 = path.resolve(__dirname, '..');
-// Built from parts so this file's own source never matches the scan.
-const CHDIR_CALL = new RegExp(['process', 'chdir\\('].join('\\.'));
+// A file changes directory by calling chdir itself or through the
+// scratch-CWD helper (@claude-flow/cli/__tests__/scratch-cwd.ts). Built from
+// parts so this file's own source never matches the scan.
+const CHDIR_CALL = new RegExp(`${['process', 'chdir\\('].join('\\.')}|${['enter', 'ScratchCwd\\('].join('')}`);
 
 type Project = { extends?: boolean; test?: Record<string, unknown> };
 

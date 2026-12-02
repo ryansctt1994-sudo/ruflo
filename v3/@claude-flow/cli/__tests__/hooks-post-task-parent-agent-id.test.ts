@@ -15,6 +15,11 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+// hooks_post-task saves .claude-flow/data/auto-memory-store.json relative
+// to the CWD.
+await vi.hoisted(async () =>
+  (await import('./scratch-cwd.js')).enterScratchCwd('hooks-post-task-parent-agent-id'));
+
 // Capture the bridge call so we can assert on what it receives.
 const bridgeRecordFeedback = vi.fn(async () => ({ success: true, controller: 'mock', updated: 1 }));
 const bridgeRecordCausalEdge = vi.fn(async () => ({ success: true, controller: 'mock' }));

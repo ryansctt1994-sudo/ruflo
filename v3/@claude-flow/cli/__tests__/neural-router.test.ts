@@ -16,6 +16,10 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+// The model router saves .swarm/model-router-state.json relative to the CWD.
+await vi.hoisted(async () =>
+  (await import('./scratch-cwd.js')).enterScratchCwd('neural-router'));
 import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

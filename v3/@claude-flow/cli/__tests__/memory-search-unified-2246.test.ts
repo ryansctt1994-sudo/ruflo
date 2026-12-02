@@ -9,7 +9,12 @@
 // The bug was step 4 collapsing to step 5, silently missing ~95% of an
 // 8,789-entry store with custom namespaces.
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+// The memory tools open the memory bridge, which keeps .swarm/memory.db and
+// agentdb's ruvector.db relative to the CWD.
+await vi.hoisted(async () =>
+  (await import('./scratch-cwd.js')).enterScratchCwd('memory-search-unified-2246'));
 import { memoryTools } from '../src/mcp-tools/memory-tools.js';
 
 const tool = memoryTools.find((t) => t.name === 'memory_search_unified');

@@ -3,23 +3,18 @@
 // "wire remaining surfaces" item in ADR-074 / ADR-075.
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { makeScratchDir, leaveScratchCwd } from './scratch-cwd.js';
 
-const SCRATCH = mkdtempSync(join(tmpdir(), 'round-b-'));
-let originalCwd: string;
+const SCRATCH = makeScratchDir('round-b');
 
 beforeAll(async () => {
-  originalCwd = process.cwd();
   process.chdir(SCRATCH);
   const intel = await import('../src/memory/intelligence.js');
   intel.clearIntelligence();
 });
 
 afterAll(() => {
-  try { process.chdir(originalCwd); } catch { /* */ }
-  try { rmSync(SCRATCH, { recursive: true, force: true }); } catch { /* */ }
+  try { leaveScratchCwd(SCRATCH); } catch { /* */ }
 });
 
 describe('post-edit / post-command feed the trajectory pipeline (Round B)', () => {

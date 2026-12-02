@@ -42,9 +42,11 @@ let cwd = '';
 function cli(args: string[]): string {
   return execFileSync('node', [CLI, ...args], {
     cwd,
-    // Without the opt-out, each run auto-started a background daemon in the
-    // temp workspace that outlived afterAll's rmSync as an orphan process.
-    env: { ...process.env, RUFLO_DAEMON_AUTOSTART: '0' },
+    // Without the opt-outs, each run auto-started a background daemon in the
+    // temp workspace that outlived afterAll's rmSync as an orphan process,
+    // and ran the startup update check, which queries npm and records its
+    // rate-limit state in ~/.claude-flow/update-state.json.
+    env: { ...process.env, RUFLO_DAEMON_AUTOSTART: '0', CLAUDE_FLOW_AUTO_UPDATE: 'false' },
     encoding: 'utf8',
     timeout: 90_000,
     stdio: ['ignore', 'pipe', 'pipe'],

@@ -4,6 +4,11 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+// ruvllm_status reports graph stats, and the graph backend creates
+// .claude-flow/graph/ relative to the CWD.
+await vi.hoisted(async () =>
+  (await import('./scratch-cwd.js')).enterScratchCwd('ruvllm-tools'));
+
 // vitest.config.ts sets mockReset: true, which wipes .mockReturnValue() and
 // .mockResolvedValue() before every test but restores an implementation
 // passed to vi.fn(impl). These helpers bake the value into the

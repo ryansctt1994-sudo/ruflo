@@ -4,6 +4,12 @@
  */
 
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+
+// The commands under test write CWD-relative state: .swarm/state.json,
+// .claude-flow/metrics/swarm-activity.json, and the memory bridge's
+// .swarm/memory.db and ruvector.db.
+await vi.hoisted(async () =>
+  (await import('./scratch-cwd.js')).enterScratchCwd('commands'));
 import { agentCommand } from '../src/commands/agent.js';
 import { swarmCommand } from '../src/commands/swarm.js';
 import { memoryCommand } from '../src/commands/memory.js';

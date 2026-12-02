@@ -5,6 +5,10 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+// The router saves .swarm/q-learning-model.json relative to the CWD.
+await vi.hoisted(async () =>
+  (await import('../scratch-cwd.js')).enterScratchCwd('q-learning-router'));
 import { QLearningRouter, createQLearningRouter, type RouteDecision } from '../../src/ruvector/q-learning-router';
 
 // Mock the @ruvector/core module

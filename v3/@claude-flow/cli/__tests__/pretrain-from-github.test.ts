@@ -15,9 +15,9 @@
 //      proving the trajectory pipeline (not just memory-bridge) ran.
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { existsSync, mkdtempSync, rmSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { makeScratchDir, leaveScratchCwd } from './scratch-cwd.js';
 
 // The memory bridge's stores are CWD-relative (agentdb's vector backends ignore
 // dbPath: agentdb.rvf when the RVF fallback runs in worker threads,
@@ -39,7 +39,7 @@ const STORES_BEFORE = snapshotStores();
 // there. chdir is forbidden in worker threads, so this file is listed in
 // CHDIR_SUITES (vitest.config.ts) and runs in the chdir-forks project. The
 // modules are imported only after the chdir.
-const SCRATCH = mkdtempSync(join(tmpdir(), 'pretrain-from-github-'));
+const SCRATCH = makeScratchDir('pretrain-from-github');
 let recordTrajectory: typeof Intelligence.recordTrajectory;
 let getUnifiedLearningStats: typeof Intelligence.getUnifiedLearningStats;
 let flushIntelligenceStats: typeof Intelligence.flushIntelligenceStats;
@@ -48,8 +48,7 @@ let getNeuralStoreStats: typeof NeuralTools.getNeuralStoreStats;
 let neuralTools: typeof NeuralTools.neuralTools;
 
 afterAll(() => {
-  try { process.chdir(LAUNCH_CWD); } catch { /* */ }
-  try { rmSync(SCRATCH, { recursive: true, force: true }); } catch { /* */ }
+  try { leaveScratchCwd(SCRATCH); } catch { /* */ }
 });
 import { distillAndSerialise } from '../src/memory/structured-distill.js';
 import type * as Intelligence from '../src/memory/intelligence.js';

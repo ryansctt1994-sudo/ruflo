@@ -9,9 +9,6 @@
 import { defineConfig } from 'vitest/config';
 import path from 'path';
 
-// Suites that call process.chdir(), which Node forbids in worker threads.
-// They must run in forked processes. __tests__/vitest-pool-config.test.ts
-// fails if a collected test file calls chdir without being listed here.
 export const INCLUDE = [
   '__tests__/**/*.test.ts',
   '__tests__/**/*.spec.ts',
@@ -21,13 +18,31 @@ export const INCLUDE = [
   'mcp/__tests__/**/*.spec.ts',
 ];
 
+// Suites that change the working directory, either with process.chdir() or
+// through enterScratchCwd() (@claude-flow/cli/__tests__/scratch-cwd.ts), so
+// that the CWD-relative state their code under test writes (.swarm/,
+// .claude-flow/, ruvector.db) lands in a scratch directory. Node forbids
+// chdir in worker threads, so they must run in forked processes.
+// __tests__/vitest-pool-config.test.ts fails if a collected test file changes
+// directory without being listed here.
 export const CHDIR_SUITES = [
+  '@claude-flow/cli/__tests__/agentdb-delete-tools.test.ts',
+  '@claude-flow/cli/__tests__/bug-cluster-2219-2226.test.ts',
+  '@claude-flow/cli/__tests__/codemod-routing.test.ts',
+  '@claude-flow/cli/__tests__/commands.test.ts',
+  '@claude-flow/cli/__tests__/hooks-intelligence-learning.test.ts',
+  '@claude-flow/cli/__tests__/hooks-post-task-parent-agent-id.test.ts',
   '@claude-flow/cli/__tests__/issue-2250-2251-regression.test.ts',
+  '@claude-flow/cli/__tests__/memory-search-unified-2246.test.ts',
+  '@claude-flow/cli/__tests__/neural-router.test.ts',
   '@claude-flow/cli/__tests__/neural-status-training-backend-2549.test.ts',
   '@claude-flow/cli/__tests__/pretrain-from-github.test.ts',
   '@claude-flow/cli/__tests__/round-b-wiring-2245.test.ts',
   '@claude-flow/cli/__tests__/router-bandit.test.ts',
+  '@claude-flow/cli/__tests__/ruvector/q-learning-router.test.ts',
+  '@claude-flow/cli/__tests__/ruvllm-tools.test.ts',
   '@claude-flow/cli/__tests__/self-learning-2245.test.ts',
+  '@claude-flow/cli/__tests__/trajectory-tree.test.ts',
   '@claude-flow/cli/__tests__/unified-stats-2245.test.ts',
 ];
 
@@ -38,6 +53,10 @@ export default defineConfig({
 
     // Global test setup
     setupFiles: ['./__tests__/setup.ts'],
+
+    // Fails the run if it leaves untracked or ignored files behind under
+    // this directory (.swarm/, .claude-flow/, ruvector.db, ...).
+    globalSetup: ['./__tests__/launch-dir-guard.ts'],
 
     // Include patterns live on the projects below, not here: with
     // `extends: true` a project's `include` is concatenated with the root's,
